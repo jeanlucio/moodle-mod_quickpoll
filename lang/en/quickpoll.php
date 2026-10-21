@@ -68,6 +68,7 @@ $string['quickpoll:manage'] = 'Manage Quick Poll activities';
 $string['quickpoll:viewanonymousresults'] = 'View the identity behind anonymous votes';
 $string['quickpoll:viewresults'] = 'View poll results';
 $string['quickpoll:vote'] = 'Submit a vote';
+$string['resetquickpolluserdata'] = 'Delete all the students\' answers';
 $string['resultshiddenuntilclose'] = 'Results will be shown after the poll closes.';
 $string['resultshiddenuntilvote'] = 'Results will be shown after you vote.';
 $string['showresults'] = 'Show results';

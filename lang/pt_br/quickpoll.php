@@ -68,6 +68,7 @@ $string['quickpoll:manage'] = 'Gerenciar atividades Enquete Rápida';
 $string['quickpoll:viewanonymousresults'] = 'Ver a identidade por trás dos votos anônimos';
 $string['quickpoll:viewresults'] = 'Ver resultados da enquete';
 $string['quickpoll:vote'] = 'Enviar um voto';
+$string['resetquickpolluserdata'] = 'Excluir todas as respostas dos estudantes';
 $string['resultshiddenuntilclose'] = 'Os resultados serão exibidos após o encerramento da enquete.';
 $string['resultshiddenuntilvote'] = 'Os resultados serão exibidos após você votar.';
 $string['showresults'] = 'Exibir resultados';

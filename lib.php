@@ -336,3 +336,63 @@ function quickpoll_save_questions(int $pollid, stdClass $data): void {
         }
     }
 }
+
+/**
+ * Adds the quickpoll section to the course reset form.
+ *
+ * @param MoodleQuickForm $mform The course reset form.
+ * @return void
+ */
+function quickpoll_reset_course_form_definition(MoodleQuickForm $mform): void {
+    $mform->addElement('header', 'quickpollheader', get_string('modulenameplural', 'mod_quickpoll'));
+    $mform->addElement('advcheckbox', 'reset_quickpoll_userdata', get_string('resetquickpolluserdata', 'mod_quickpoll'));
+}
+
+/**
+ * Returns the default values for the quickpoll course reset form.
+ *
+ * @param stdClass $course The course being reset.
+ * @return array
+ */
+function quickpoll_reset_course_form_defaults(stdClass $course): array {
+    return ['reset_quickpoll_userdata' => 1];
+}
+
+/**
+ * Removes the students' answers from the course's activities when it is reset.
+ *
+ * Core clears the completion and the grades by itself but only asks the activities that define this
+ * function to clear their own data. Left behind, the rows would satisfy the completion rule again and
+ * bring the old grade back for a student enrolled again. What the teacher wrote stays.
+ *
+ * @param stdClass $data Reset form data, must contain courseid.
+ * @return array Status rows for the course reset report.
+ */
+function quickpoll_reset_userdata(stdClass $data): array {
+    global $DB;
+
+    $status = [];
+    if (empty($data->reset_quickpoll_userdata)) {
+        return $status;
+    }
+
+    $instances = $DB->get_records('quickpoll', ['course' => $data->courseid]);
+    if (empty($instances)) {
+        return $status;
+    }
+
+    [$insql, $inparams] = $DB->get_in_or_equal(array_keys($instances), SQL_PARAMS_NAMED, 'qpid');
+    $DB->delete_records_select('quickpoll_answers', "pollid $insql", $inparams);
+
+    foreach ($instances as $instance) {
+        quickpoll_grade_item_update($instance, 'reset');
+    }
+
+    $status[] = [
+        'component' => get_string('modulenameplural', 'mod_quickpoll'),
+        'item'      => get_string('resetquickpolluserdata', 'mod_quickpoll'),
+        'error'     => false,
+    ];
+
+    return $status;
+}
