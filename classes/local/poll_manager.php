@@ -31,6 +31,9 @@ use stdClass;
  * Manages the core voting lifecycle for a quickpoll instance.
  */
 class poll_manager {
+    /** @var int Seconds to wait for the voter's lock before refusing the vote. */
+    private const LOCK_TIMEOUT_SECONDS = 5;
+
     /**
      * The poll record from the quickpoll table.
      *
@@ -239,28 +242,42 @@ class poll_manager {
             MUST_EXIST
         );
 
-        $allowmultiple = !empty($this->poll->allowmultiple);
-        if (!$allowmultiple && $this->has_voted($userid, $questionid)) {
-            throw new poll_exception('errorvoteduplicate');
+        // The duplicate check and the insert run under a lock per voter and poll: the answers table has
+        // no unique index (a multiple-choice poll legitimately holds several rows per question), so two
+        // submissions of the same voter arriving together would both pass the check and both be stored,
+        // counting the vote twice in the results.
+        $lock = \core\lock\lock_config::get_lock_factory('mod_quickpoll')
+            ->get_lock('vote_' . $this->poll->id . '_' . $userid, self::LOCK_TIMEOUT_SECONDS);
+        if (!$lock) {
+            throw new poll_exception('errorvotebusy');
         }
 
-        if ($allowmultiple && $this->has_voted_option($userid, $questionid, $optionid)) {
-            throw new poll_exception('errorvoteduplicate');
+        try {
+            $allowmultiple = !empty($this->poll->allowmultiple);
+            if (!$allowmultiple && $this->has_voted($userid, $questionid)) {
+                throw new poll_exception('errorvoteduplicate');
+            }
+
+            if ($allowmultiple && $this->has_voted_option($userid, $questionid, $optionid)) {
+                throw new poll_exception('errorvoteduplicate');
+            }
+
+            // Anonymous flag is only honoured when the poll allows opt-in.
+            $storeanonymous = ($this->poll->anonymous == 1) && $anonymous;
+
+            $answer = (object) [
+                'pollid'      => $this->poll->id,
+                'questionid'  => $questionid,
+                'optionid'    => $optionid,
+                'userid'      => $userid,
+                'anonymous'   => (int) $storeanonymous,
+                'timecreated' => time(),
+            ];
+
+            $answer->id = $DB->insert_record('quickpoll_answers', $answer);
+        } finally {
+            $lock->release();
         }
-
-        // Anonymous flag is only honoured when the poll allows opt-in.
-        $storeanonymous = ($this->poll->anonymous == 1) && $anonymous;
-
-        $answer = (object) [
-            'pollid'      => $this->poll->id,
-            'questionid'  => $questionid,
-            'optionid'    => $optionid,
-            'userid'      => $userid,
-            'anonymous'   => (int) $storeanonymous,
-            'timecreated' => time(),
-        ];
-
-        $answer->id = $DB->insert_record('quickpoll_answers', $answer);
 
         // Award grade when the student has now finished all questions.
         if ($this->has_answered_all($userid)) {

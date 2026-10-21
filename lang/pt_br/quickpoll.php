@@ -39,6 +39,7 @@ $string['cachedef_pollcounts'] = 'Contagem de votos de cada enquete';
 $string['closingon'] = 'Encerra em {$a}';
 $string['errornoquestions'] = 'Você deve adicionar pelo menos uma pergunta antes de salvar.';
 $string['errorperiod'] = 'O período de votação encerrou ou ainda não começou.';
+$string['errorvotebusy'] = 'Seu voto anterior ainda está sendo registrado; tente novamente em instantes.';
 $string['errorvoteduplicate'] = 'Você já votou nesta enquete.';
 $string['live'] = 'Ao vivo';
 $string['maxgrade'] = 'Nota por responder';

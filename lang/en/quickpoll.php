@@ -39,6 +39,7 @@ $string['cachedef_pollcounts'] = 'Vote counts of each poll';
 $string['closingon'] = 'Closes on {$a}';
 $string['errornoquestions'] = 'You must add at least one question before saving.';
 $string['errorperiod'] = 'The voting period has ended or has not started yet.';
+$string['errorvotebusy'] = 'Your previous vote is still being saved; please try again in a moment.';
 $string['errorvoteduplicate'] = 'You have already voted in this poll.';
 $string['live'] = 'Live';
 $string['maxgrade'] = 'Grade for responding';
