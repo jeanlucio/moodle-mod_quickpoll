@@ -214,7 +214,7 @@ class poll_exporter {
                 $options[] = [
                     'id' => (int) $option->id,
                     'questionid' => (int) $question->id,
-                    'text' => format_string($option->optiontext, true, ['context' => $context]),
+                    'text' => text::plain($option->optiontext, $context),
                     'count' => $result['count'] ?? 0,
                     'percent' => $result['percent'] ?? 0,
                     'respondents' => $result['respondents'] ?? [],
@@ -225,7 +225,7 @@ class poll_exporter {
 
             $exported[] = [
                 'id' => (int) $question->id,
-                'text' => format_string($question->questiontext, true, ['context' => $context]),
+                'text' => text::plain($question->questiontext, $context),
                 'hasvoted' => $hasvoted,
                 'canvotequestion' => $canvote && (!empty($poll->allowmultiple) || !$hasvoted),
                 'options' => $options,
@@ -296,7 +296,7 @@ class poll_exporter {
             $optionsbyquestion[(int) $option->questionid][] = [
                 'id' => (int) $option->id,
                 'questionid' => (int) $option->questionid,
-                'text' => format_string($option->optiontext),
+                'text' => text::plain($option->optiontext),
                 'count' => (int) $count,
                 'percent' => $percent,
                 'respondents' => self::export_respondents($respondents[(int) $option->id] ?? []),
@@ -307,7 +307,7 @@ class poll_exporter {
         foreach ($questions as $question) {
             $exported[] = [
                 'id' => (int) $question->id,
-                'text' => format_string($question->questiontext),
+                'text' => text::plain($question->questiontext),
                 'total' => $totals[(int) $question->id] ?? 0,
                 'options' => $optionsbyquestion[(int) $question->id] ?? [],
             ];
