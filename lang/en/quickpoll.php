@@ -23,7 +23,6 @@
  */
 
 defined('MOODLE_INTERNAL') || die();
-// phpcs:disable moodle.Files.LineLength
 
 $string['additionalresponses'] = '+{$a} more';
 $string['allowmultiple'] = 'Allow multiple choices per question';
