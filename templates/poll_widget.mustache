@@ -30,6 +30,7 @@
         "canviewresults": true,
         "allowmultiple": false,
         "hasanonymous": true,
+        "respondentsvisible": true,
         "hasgrade": true,
         "hasvoted": false,
         "grade": "10.00000",
@@ -72,6 +73,12 @@
     {{^message}}
         <div class="alert alert-info d-none" data-region="quickpoll-message"></div>
     {{/message}}
+
+    {{#respondentsvisible}}
+        <p class="mb-2" data-region="quickpoll-respondents-notice">
+            <i class="fa fa-users me-1" aria-hidden="true"></i>{{#str}} respondentsvisiblenotice, mod_quickpoll {{/str}}
+        </p>
+    {{/respondentsvisible}}
 
     {{#hasanonymous}}
         <div class="form-check form-switch mb-3">

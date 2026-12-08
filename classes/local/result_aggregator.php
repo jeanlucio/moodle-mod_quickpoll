@@ -172,6 +172,10 @@ class result_aggregator {
     /**
      * Returns the list of respondents for each option, respecting the anonymous flag.
      *
+     * Who voted is returned only to users with mod/quickpoll:viewrespondents (teachers by default),
+     * or to everyone who sees the results when the teacher turned on showrespondents; anyone else
+     * gets an empty list and sees only the counts.
+     *
      * For non-anonymous answers the user picture URL and display name are included.
      * For anonymous answers only a placeholder is returned so the front-end can
      * render the lock icon without exposing the identity.
@@ -185,18 +189,22 @@ class result_aggregator {
     public function get_respondents(\context_module $context): array {
         global $DB, $OUTPUT;
 
+        $shownames = !empty($this->poll->showrespondents) || has_capability('mod/quickpoll:viewrespondents', $context);
+        if (!$shownames) {
+            return [];
+        }
+
         $canviewanon = has_capability('mod/quickpoll:viewanonymousresults', $context);
+
+        // Every field user_picture and fullname() read, with the user id renamed so it does not
+        // collide with the answer id that keys the records.
+        $userfields = \core_user\fields::for_userpic()->get_sql('u', false, '', 'voterid', false)->selects;
 
         $rows = $DB->get_records_sql(
             "SELECT a.id,
                     a.optionid,
-                    a.userid,
                     a.anonymous,
-                    u.firstname,
-                    u.lastname,
-                    u.picture,
-                    u.imagealt,
-                    u.email
+                    $userfields
                FROM {quickpoll_answers} a
                JOIN {user} u ON u.id = a.userid
                JOIN {quickpoll_questions} q ON q.id = a.questionid
@@ -223,17 +231,10 @@ class result_aggregator {
                 continue;
             }
 
-            $user            = new stdClass();
-            $user->id        = $row->userid;
-            $user->firstname = $row->firstname;
-            $user->lastname  = $row->lastname;
-            $user->picture   = $row->picture;
-            $user->imagealt  = $row->imagealt;
-            $user->email     = $row->email;
+            $user = \user_picture::unalias($row, null, 'voterid');
 
-            $userpicture             = new \user_picture($user);
-            $userpicture->size       = 35;
-            $userpicture->includetoken = true;
+            $userpicture       = new \user_picture($user);
+            $userpicture->size = 35;
 
             $respondents[$optionid][] = (object) [
                 'anonymous'  => (int) $row->anonymous === 1,

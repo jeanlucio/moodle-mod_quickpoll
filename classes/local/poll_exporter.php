@@ -73,6 +73,7 @@ class poll_exporter {
             'canviewresults' => $canviewresults,
             'allowmultiple' => !empty($poll->allowmultiple),
             'hasanonymous' => anonymous_helper::should_show_toggle($poll, $context),
+            'respondentsvisible' => !empty($poll->showrespondents) && $canvote,
             'hasgrade' => !empty($poll->maxgrade),
             'hasvoted' => $hasvoted,
             'grade' => format_float($poll->maxgrade, 2, true, true),
@@ -326,10 +327,11 @@ class poll_exporter {
         $exported = [];
 
         foreach (array_slice($respondents, 0, 5) as $respondent) {
+            // A hidden identity still needs a label: the lock icon is announced by it.
             $exported[] = [
                 'anonymous' => !empty($respondent->anonymous),
                 'pictureurl' => $respondent->pictureurl ?? '',
-                'fullname' => $respondent->fullname ?? '',
+                'fullname' => $respondent->fullname ?? get_string('anonymousvote', 'mod_quickpoll'),
             ];
         }
 

@@ -62,6 +62,18 @@ $capabilities = [
         ],
     ],
 
+    // See who voted for each option, whatever the poll shows students (teachers only).
+    'mod/quickpoll:viewrespondents' => [
+        'riskbitmask'  => RISK_PERSONAL,
+        'captype'      => 'read',
+        'contextlevel' => CONTEXT_MODULE,
+        'archetypes'   => [
+            'teacher'        => CAP_ALLOW,
+            'editingteacher' => CAP_ALLOW,
+            'manager'        => CAP_ALLOW,
+        ],
+    ],
+
     // View the real identity behind anonymous votes (teachers only).
     'mod/quickpoll:viewanonymousresults' => [
         'riskbitmask'  => RISK_PERSONAL,

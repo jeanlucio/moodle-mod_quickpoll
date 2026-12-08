@@ -71,12 +71,18 @@ class mod_quickpoll_mod_form extends moodleform_mod {
         $mform->addElement('header', 'pollsettingsheader', get_string('questionsheader', 'mod_quickpoll'));
         $mform->setExpanded('pollsettingsheader');
 
+        $mform->addElement('advcheckbox', 'showrespondents', get_string('showrespondents', 'mod_quickpoll'));
+        $mform->setDefault('showrespondents', 0);
+        $mform->addHelpButton('showrespondents', 'showrespondents', 'mod_quickpoll');
+
+        // Hiding an identity from classmates only matters when they see who voted.
         $mform->addElement('select', 'anonymous', get_string('anonymous', 'mod_quickpoll'), [
             0 => get_string('anonymousdisabled', 'mod_quickpoll'),
             1 => get_string('anonymousoptin', 'mod_quickpoll'),
         ]);
         $mform->setDefault('anonymous', 0);
         $mform->addHelpButton('anonymous', 'anonymous', 'mod_quickpoll');
+        $mform->hideIf('anonymous', 'showrespondents', 'notchecked');
 
         $mform->addElement('advcheckbox', 'allowmultiple', get_string('allowmultiple', 'mod_quickpoll'));
         $mform->setDefault('allowmultiple', 0);

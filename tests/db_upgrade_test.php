@@ -25,6 +25,7 @@
 namespace mod_quickpoll;
 
 use advanced_testcase;
+use xmldb_field;
 use xmldb_index;
 use xmldb_table;
 
@@ -119,7 +120,8 @@ final class db_upgrade_test extends advanced_testcase {
     private function run_step(): void {
         set_config('version', self::PREVIOUS_VERSION, 'mod_quickpoll');
         $this->assertTrue(xmldb_quickpoll_upgrade(self::PREVIOUS_VERSION));
-        $this->assertEquals(self::STEP_VERSION, get_config('mod_quickpoll', 'version'));
+        // Later steps run too, so the savepoint ends at or after this one.
+        $this->assertGreaterThanOrEqual(self::STEP_VERSION, (int) get_config('mod_quickpoll', 'version'));
     }
 
     /**
@@ -180,5 +182,28 @@ final class db_upgrade_test extends advanced_testcase {
         foreach (self::COLUMNS as $table => $field) {
             $this->assertSame($before[$table], $this->indexes_on($table, $field), "{$table}.{$field} after the step");
         }
+    }
+
+    /**
+     * A site without the column gets it, with the voters' names hidden from students in every poll.
+     *
+     * @return void
+     */
+    public function test_showrespondents_is_added_off(): void {
+        global $DB;
+
+        $course = $this->getDataGenerator()->create_course();
+        $poll = $this->getDataGenerator()->create_module('quickpoll', ['course' => $course->id]);
+        $table = new xmldb_table('quickpoll');
+        $field = new xmldb_field('showrespondents');
+        $DB->get_manager()->drop_field($table, $field);
+        $this->assertFalse($DB->get_manager()->field_exists($table, $field));
+
+        set_config('version', self::STEP_VERSION, 'mod_quickpoll');
+        $this->assertTrue(xmldb_quickpoll_upgrade(self::STEP_VERSION));
+
+        $this->assertTrue($DB->get_manager()->field_exists($table, $field));
+        $this->assertEquals(0, $DB->get_field('quickpoll', 'showrespondents', ['id' => $poll->id]));
+        $this->assertEquals(2026120800, get_config('mod_quickpoll', 'version'));
     }
 }

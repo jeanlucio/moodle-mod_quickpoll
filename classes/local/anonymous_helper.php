@@ -31,9 +31,11 @@ use stdClass;
  * Centralises all anonymous-voting visibility decisions.
  *
  * Rules (defined in the escopo):
+ *   - Students see who voted only when the teacher set showrespondents = 1; otherwise they see
+ *     the counts alone, and hiding an identity from them has no effect.
  *   - If the teacher set anonymous = 0 → toggle is never shown; all answers are identified.
- *   - If the teacher set anonymous = 1 (opt-in) → toggle is shown; default is identified;
- *     student may flip to anonymous per answer.
+ *   - If the teacher set anonymous = 1 (opt-in) and showrespondents = 1 → toggle is shown;
+ *     default is identified; student may flip to anonymous per answer.
  *   - The stored userid is NEVER returned to non-teacher clients regardless of the flag.
  *   - Teachers with :viewanonymousresults see real identities even for anonymous answers.
  */
@@ -51,15 +53,16 @@ class anonymous_helper {
     /**
      * Returns true when the anonymous toggle should be rendered for the current student.
      *
-     * The toggle is shown only when the poll allows opt-in AND the user has the :vote
-     * capability (i.e. is a student, not a teacher viewing the poll).
+     * The toggle is shown only when the poll allows opt-in, shows the voters' names to students,
+     * AND the user has the :vote capability (i.e. is a student, not a teacher viewing the poll).
+     * Without the names shown, classmates never see an identity, so the toggle would offer nothing.
      *
      * @param stdClass $poll The poll record.
      * @param context_module $context The module context.
      * @return bool
      */
     public static function should_show_toggle(stdClass $poll, context_module $context): bool {
-        if (!self::poll_allows_anonymous($poll)) {
+        if (!self::poll_allows_anonymous($poll) || empty($poll->showrespondents)) {
             return false;
         }
 

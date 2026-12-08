@@ -41,6 +41,7 @@ class mod_quickpoll_generator extends testing_module_generator {
             'anonymous' => 0,
             'allowmultiple' => 0,
             'showresults' => 0,
+            'showrespondents' => 0,
             'maxgrade' => 0,
         ];
 

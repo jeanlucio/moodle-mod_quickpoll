@@ -60,5 +60,17 @@ function xmldb_quickpoll_upgrade(int $oldversion): bool {
         upgrade_mod_savepoint(true, 2026101501, 'quickpoll');
     }
 
+    if ($oldversion < 2026120800) {
+        // Who voted for each option is shown to students only when the teacher turns this on. Existing
+        // polls start with it off, as new ones do: until now every student saw the voters' names.
+        $table = new xmldb_table('quickpoll');
+        $field = new xmldb_field('showrespondents', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'showresults');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        upgrade_mod_savepoint(true, 2026120800, 'quickpoll');
+    }
+
     return true;
 }
