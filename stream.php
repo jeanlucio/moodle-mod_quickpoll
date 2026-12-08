@@ -40,6 +40,10 @@ require_capability('mod/quickpoll:viewresults', $context);
 $PAGE->set_context($context);
 $PAGE->set_url('/mod/quickpoll/stream.php', ['cmid' => $cmid]);
 
+// The stream runs for a minute and the browser reopens it: holding the session lock that long would
+// make every other page of this user wait for it. Nothing below writes to the session.
+\core\session\manager::write_close();
+
 @set_time_limit(0);
 @ini_set('zlib.output_compression', '0');
 
